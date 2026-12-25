@@ -494,7 +494,7 @@
   <button class="music-chip" id="music-chip" type="button">🤣 点我解锁全树奶蛙狂笑 + 圣诞 BGM</button>
   <div class="xmas-title" id="xmas-title">中南大学奶蛙圣诞树 · CSU 狂笑奇境</div>
   <div class="xmas-subtitle" id="xmas-subtitle">全树蓝蛙实时狂笑 · 点任意奶蛙触发爆笑礼花</div>
-  <audio id="bgm" loop preload="auto" src="bgm.mp3"></audio>
+  <audio id="bgm" loop preload="auto" src="bgm.mp3?v=2"></audio>
   <div class="aurora-layer" id="aurora-layer"></div>
   <div id="scene-container"></div>
 
@@ -749,7 +749,7 @@
     }
 
     // Pre-fetch raw ArrayBuffers immediately so decoding finishes fast on first gesture
-    let bgmRawPromise = fetch("bgm.mp3").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    let bgmRawPromise = fetch("bgm.mp3?v=2").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
     let laughRawPromise = fetch(FROG_LAUGH_AUDIO_SRC).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
     let buffersLoading = false;
 
