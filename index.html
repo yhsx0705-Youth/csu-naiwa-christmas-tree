@@ -753,6 +753,17 @@
     let laughRawPromise = fetch(FROG_LAUGH_AUDIO_SRC).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
     let buffersLoading = false;
 
+    function decodeAudioSafe(ctx, arrayBuf) {
+      return new Promise((resolve) => {
+        try {
+          const p = ctx.decodeAudioData(arrayBuf.slice(0), (decoded) => resolve(decoded), () => resolve(null));
+          if (p && typeof p.then === "function") p.then(resolve).catch(() => resolve(null));
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
     async function loadAudioBuffers() {
       const ctx = getAudioCtx();
       if (!ctx || buffersLoading) return;
@@ -760,10 +771,10 @@
       try {
         const [bgmRaw, laughRaw] = await Promise.all([bgmRawPromise, laughRawPromise]);
         if (bgmRaw && !bgmBuffer) {
-          bgmBuffer = await ctx.decodeAudioData(bgmRaw.slice(0));
+          bgmBuffer = await decodeAudioSafe(ctx, bgmRaw);
         }
         if (laughRaw && !laughBuffer) {
-          laughBuffer = await ctx.decodeAudioData(laughRaw.slice(0));
+          laughBuffer = await decodeAudioSafe(ctx, laughRaw);
         }
         if (audioUnlocked && state.soundEnabled) {
           ensureBgmPlaying();
@@ -1081,6 +1092,10 @@
 
     const unitPlaneGeo = new THREE.PlaneGeometry(1, 1);
 
+    const videoBin = document.createElement("div");
+    videoBin.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.001;overflow:hidden;pointer-events:none;z-index:-1;";
+    document.body.appendChild(videoBin);
+
     function createInlineVideo(src, rate) {
       const v = document.createElement("video");
       v.src = src;
@@ -1098,6 +1113,8 @@
       v.setAttribute("x5-playsinline", "true");
       v.setAttribute("x5-video-player-type", "h5");
       v.setAttribute("x5-video-player-fullscreen", "false");
+      v.style.cssText = "width:2px;height:2px;";
+      videoBin.appendChild(v);
       return v;
     }
 
